@@ -71,6 +71,8 @@ Upload `Handheld.ino` and `Receiver.ino` to their respective boards. Set `DOOR_2
 In the authenticated firmware, `Authorization sent for button 1` means the handheld sent its signed response. `Pressed original remote button 1` means the receiver verified that response and energized the contact driver. Actual door movement must be observed separately.
 
 ## Mermaid Diagram
+
+```mermaid
 sequenceDiagram
     title Two-button LoRa garage remote
     actor User
@@ -93,3 +95,6 @@ sequenceDiagram
     else Invalid, expired, or replayed response
         Receiver->>Receiver: Keep both button contacts open
     end
+```
+
+    
