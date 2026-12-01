@@ -1,26 +1,26 @@
 #include <Arduino.h>
 
-constexpr int radioRx = 6;  // ESP32 GPIO6 connects to LoRa TXD
-constexpr int radioTx = 7;  // ESP32 GPIO7 connects to LoRa RXD
-constexpr unsigned long radioBaud = 9600;
-constexpr unsigned long debounceMs = 30;
+constexpr int RADIO_RX = 6;  // From LoRa TXD
+constexpr int RADIO_TX = 7;  // To LoRa RXD
+constexpr uint32_t RADIO_BAUD = 9600;
+constexpr uint32_t DEBOUNCE_MS = 35;
 
 struct Button {
   int pin;
   char number;
   bool lastReading;
   bool stableState;
-  unsigned long changedAt;
+  uint32_t changedAt;
 };
 
 Button buttons[] = {
-  {0, '1', HIGH, HIGH, 0},  // Button 1 between GPIO0 and GND
-  {1, '2', HIGH, HIGH, 0}   // Button 2 between GPIO1 and GND
+  {0, '1', HIGH, HIGH, 0},
+  {1, '2', HIGH, HIGH, 0}
 };
 
 void setup() {
   Serial.begin(115200);
-  Serial1.begin(radioBaud, SERIAL_8N1, radioRx, radioTx);
+  Serial1.begin(RADIO_BAUD, SERIAL_8N1, RADIO_RX, RADIO_TX);
 
   for (Button &button : buttons) {
     pinMode(button.pin, INPUT_PULLUP);
@@ -32,7 +32,7 @@ void setup() {
 }
 
 void loop() {
-  unsigned long now = millis();
+  uint32_t now = millis();
 
   for (Button &button : buttons) {
     bool reading = digitalRead(button.pin);
@@ -43,7 +43,7 @@ void loop() {
     }
 
     if (reading != button.stableState &&
-        now - button.changedAt >= debounceMs) {
+        now - button.changedAt >= DEBOUNCE_MS) {
       button.stableState = reading;
 
       if (reading == LOW) {
