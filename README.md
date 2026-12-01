@@ -69,3 +69,27 @@ Add `secrets.h` to `.gitignore` before committing. A blank `secrets.example.h` c
 Upload `Handheld.ino` and `Receiver.ino` to their respective boards. Set `DOOR_2_ENABLED` to `false` in `Receiver.ino` for a one-door installation. Before connecting the original remote, verify that each isolated output closes once for the selected button and stays open during reset.
 
 In the authenticated firmware, `Authorization sent for button 1` means the handheld sent its signed response. `Pressed original remote button 1` means the receiver verified that response and energized the contact driver. Actual door movement must be observed separately.
+
+## Mermaid Diagram
+sequenceDiagram
+    title Two-button LoRa garage remote
+    actor User
+    participant Handheld as ESP32-C3 handheld
+    participant Receiver as NodeMCU receiver
+    participant Remote as Original garage remote
+    participant Opener as Garage opener
+
+    User->>Handheld: Press button 1 or 2
+    Handheld->>Receiver: Request selected button over LoRa
+    Receiver->>Receiver: Generate a fresh random challenge
+    Receiver-->>Handheld: Send challenge and button number
+    Handheld->>Receiver: Return HMAC for challenge and button number
+    Receiver->>Receiver: Verify HMAC and challenge expiry
+
+    alt Valid response to the pending challenge
+        Receiver->>Receiver: Mark challenge as used
+        Receiver->>Remote: Close selected button contact for 300 ms
+        Remote->>Opener: Transmit original fixed-code command
+    else Invalid, expired, or replayed response
+        Receiver->>Receiver: Keep both button contacts open
+    end
