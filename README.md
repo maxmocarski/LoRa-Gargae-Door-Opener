@@ -74,6 +74,7 @@ In the authenticated firmware, `Authorization sent for button 1` means the handh
 
 ```mermaid
 sequenceDiagram
+    autonumber
     title Two-button LoRa garage remote
     actor User
     participant Handheld as ESP32-C3 handheld
@@ -91,7 +92,7 @@ sequenceDiagram
     alt Valid response to the pending challenge
         Receiver->>Receiver: Mark challenge as used
         Receiver->>Remote: Close selected button contact for 300 ms
-        Remote->>Opener: Transmit original fixed-code command
+        Remote->>Opener: Transmit fixed-code command
     else Invalid, expired, or replayed response
         Receiver->>Receiver: Keep both button contacts open
     end
